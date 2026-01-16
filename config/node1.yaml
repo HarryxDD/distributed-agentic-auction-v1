@@ -1,0 +1,42 @@
+node:
+  id: "node-1"
+  host: "127.0.0.1"
+  port: 50051
+
+raft:
+  data_dir: "./data/node1/raft"
+  bind_addr: "127.0.0.1:7001"
+  peers:
+    - "127.0.0.1:7001"
+    - "127.0.0.1:7002"
+    - "127.0.0.1:7003"
+
+agent:
+  type: "buyer"
+  python_path: "python/main.py"
+  grpc_port: 50061
+  backend: "gemini"
+
+resources:
+  cpu_cores: 4
+  gpu_seconds: 0 # Simulating no GPU - need to buy
+  battery_mah: 5000
+  energy_cost: 0.0
+  token_balance: 100 # Starting with 100 tokens
+
+tasks:
+  - id: "video_processing"
+    gpu_needed: 5.0
+    deadline: 30.0
+    priority: "critical"
+    max_budget: 12.0
+  - id: "image_analysis"
+    gpu_needed: 3.0
+    deadline: 60.0
+    priority: "high"
+    max_budget: 8.0
+
+auction:
+  mode: "manual" # Press ENTER to trigger
+  interval_seconds: 10
+

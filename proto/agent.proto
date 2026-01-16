@@ -1,0 +1,76 @@
+syntax = "proto3";
+package agent;
+
+option go_package = "github.com/student/agentic-auction/pkg/proto/agent";
+
+// SERVICE DEFINITION
+service AgentService {
+  // Go calls this to ask Python agent what's your bid?
+  rpc GenerateBid(BidContext) returns (BidDecision);
+  
+  // Go calls this to tell Python agent here's the auction result
+  rpc UpdateWithResult(AuctionOutcome) returns (UpdateResponse);
+  
+  // Go calls this to ask Python agent what's the current state?
+  rpc GetAgentState(StateRequest) returns (AgentState);
+}
+
+// MESSAGE DEFINITIONS
+// Go sends to Python when asking for a bid
+message BidContext {
+  string node_id = 1;
+  ResourceState resources = 2;
+  repeated Task tasks = 3;
+  repeated double market_history = 4;
+  int32 round_number = 5;
+}
+
+message ResourceState {
+  double cpu_available = 1;
+  double gpu_available = 2;
+  double battery_level = 3;
+  double energy_cost = 4;
+  double token_balance = 5;
+}
+
+message Task {
+  string task_id = 1;
+  double gpu_needed = 2;
+  double deadline = 3;
+  string priority = 4;
+  double max_budget = 5;
+}
+
+// Python sends back to Go with the bid decision
+message BidDecision {
+  double value = 1;
+  double quantity = 2;
+  string bid_type = 3;
+  string reasoning = 4;
+  bool should_bid = 5;
+}
+
+// Go sends to Python with auction results
+message AuctionOutcome {
+  double clearing_price = 1;
+  bool won_auction = 2;
+  double surplus = 3;
+  string matched_with = 4;
+}
+
+// Python sends back to Go
+message UpdateResponse {
+  bool updated = 1;
+  string message = 2;
+}
+
+// Empty request for state
+message StateRequest {}
+
+// Python's current state
+message AgentState {
+  int32 total_bids = 1;
+  int32 wins = 2;
+  double average_surplus = 3;
+  double current_tokens = 4;
+}

@@ -1,0 +1,79 @@
+syntax = "proto3";
+package node;
+
+option go_package = "github.com/student/agentic-auction/pkg/proto/node";
+
+// SERVICE DEFINITION
+service NodeService {
+  // Follower nodes call this to send bids to the leader
+  rpc SubmitBid(BidRequest) returns (BidResponse);
+  
+  // Leader calls this to broadcast results to all followers
+  rpc BroadcastResult(AuctionResultRequest) returns (AuctionResultResponse);
+  
+  // Nodes ping each other to check if alive
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+  
+  // Ask who the current leader is
+  rpc GetLeader(LeaderRequest) returns (LeaderResponse);
+}
+
+// MESSAGE DEFINITIONS
+message BidRequest {
+  string node_id = 1;
+  double value = 2;
+  double quantity = 3;
+  string bid_type = 4;
+  string reasoning = 5;
+  int64 timestamp = 6;
+}
+
+message BidResponse {
+  bool accepted = 1;
+  string message = 2;
+  string leader_id = 3;
+}
+
+message AuctionResultRequest {
+  int32 round_number = 1;
+  double clearing_price = 2;
+  repeated Match matches = 3;
+  double total_welfare = 4;
+  int64 timestamp = 5;
+}
+
+message Match {
+  string buyer_id = 1;
+  string seller_id = 2;
+  double quantity = 3;
+  double price = 4;
+  double buyer_surplus = 5;
+  double seller_surplus = 6;
+}
+
+message AuctionResultResponse {
+  bool received = 1;
+  string node_id = 2;
+}
+
+message HeartbeatRequest {
+  string node_id = 1;
+  bool is_leader = 2;
+  int64 timestamp = 3;
+}
+
+message HeartbeatResponse {
+  string node_id = 1;
+  bool is_alive = 2;
+  bool is_leader = 3;
+}
+
+message LeaderRequest {
+  string requesting_node = 1;
+}
+
+message LeaderResponse {
+  string leader_id = 1;
+  string leader_address = 2;
+  bool has_leader = 3;
+}
