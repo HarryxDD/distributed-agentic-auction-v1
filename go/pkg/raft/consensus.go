@@ -78,13 +78,13 @@ func NewRaftNode(nodeID, dataDir, bindAddr string, peers []string, logger *zap.L
 		return nil, fmt.Errorf("failed to resolve address: %w", err)
 	}
 
-	transport, err := raft.NewTCPTransport(bindAddr, addr, 3, 10*time.Second, os.Stderr)
+	transport, err := raft.NewTCPTransport(bindAddr, addr, 3, 10*time.Second, io.Discard)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create transport: %w", err)
 	}
 
 	// Create snapshot store
-	snapshotStore, err := raft.NewFileSnapshotStore(dataDir, 2, os.Stderr)
+	snapshotStore, err := raft.NewFileSnapshotStore(dataDir, 2, io.Discard)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create snapshot store: %w", err)
 	}

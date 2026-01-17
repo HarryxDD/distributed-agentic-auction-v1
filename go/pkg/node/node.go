@@ -28,9 +28,6 @@ type NodeConfig struct {
 	RaftDataDir      string
 	RaftBindAddr     string
 	RaftPeers        []string
-	AgentType        string
-	PythonPath       string
-	AgentPort        int
 	AgentBackend     string
 	AuctionMode      string
 	AuctionInterval  time.Duration
@@ -72,10 +69,10 @@ type Node struct {
 	mu        sync.RWMutex
 
 	// Auction state
-	marketHistory     []float64
-	currentRound      int
-	manualTrigger     chan struct{}
-	roundDone         chan struct{}
+	marketHistory      []float64
+	currentRound       int
+	manualTrigger      chan struct{}
+	roundDone          chan struct{}
 	followerRoundReady chan struct{} // Signals follower can proceed to next round
 
 	// Bid collection (for leader)
@@ -90,13 +87,13 @@ type Node struct {
 // Constructor
 func NewNode(config *NodeConfig, logger *zap.Logger) (*Node, error) {
 	n := &Node{
-		config:        config,
-		logger:        logger,
+		config:             config,
+		logger:             logger,
 		resources:          config.InitialResources,
 		tasks:              config.InitialTasks,
 		marketHistory:      []float64{},
 		currentRound:       0,
-		manualTrigger:      make(chan struct{}, 1),
+		manualTrigger:      make(chan struct{}),
 		roundDone:          make(chan struct{}, 1),
 		followerRoundReady: make(chan struct{}, 1),
 		peerClients:        make(map[string]pb.NodeServiceClient),
@@ -124,10 +121,6 @@ func NewNode(config *NodeConfig, logger *zap.Logger) (*Node, error) {
 
 	// Initialize agent manager
 	n.agentManager, err = agent.NewManager(
-		config.AgentType,
-		config.PythonPath,
-		config.AgentPort,
-		config.AgentBackend,
 		logger,
 	)
 	if err != nil {
@@ -138,7 +131,7 @@ func NewNode(config *NodeConfig, logger *zap.Logger) (*Node, error) {
 	n.auctionEngine = auction.NewEngine(logger)
 
 	// Initialize web dashboard
-	n.dashboard = web.NewDashboard(logger, config.WebPort, config.NodeID, config.AgentType)
+	n.dashboard = web.NewDashboard(logger, config.WebPort, config.NodeID)
 	n.dashboard.SetStartRoundCallback(func() {
 		select {
 		case n.manualTrigger <- struct{}{}:
@@ -154,11 +147,6 @@ func (n *Node) Start(ctx context.Context) error {
 	// Start network server
 	if err := n.networkServer.Start(); err != nil {
 		return fmt.Errorf("failed to start network server: %w", err)
-	}
-
-	// Start Python agent
-	if err := n.agentManager.Start(ctx); err != nil {
-		return fmt.Errorf("failed to start agent: %w", err)
 	}
 
 	// Wait for Raft to elect leader
@@ -197,10 +185,6 @@ func (n *Node) Start(ctx context.Context) error {
 func (n *Node) Stop() error {
 	n.logger.Info("Stopping node...")
 
-	if err := n.agentManager.Stop(); err != nil {
-		n.logger.Error("Error stopping agent", zap.Error(err))
-	}
-
 	if err := n.networkServer.Stop(); err != nil {
 		n.logger.Error("Error stopping network", zap.Error(err))
 	}
@@ -221,10 +205,10 @@ func (n *Node) updateDashboardState() {
 		state.IsLeader = n.IsLeader()
 		state.CurrentRound = n.currentRound
 		state.Resources = map[string]interface{}{
-			"tokens":       n.resources.TokenBalance,
+			"tokens":        n.resources.TokenBalance,
 			"gpu_available": n.resources.GPUAvailable,
-			"battery":      n.resources.BatteryLevel,
-			"energy_cost":  n.resources.EnergyCost,
+			"battery":       n.resources.BatteryLevel,
+			"energy_cost":   n.resources.EnergyCost,
 		}
 		state.MarketHistory = append([]float64{}, n.marketHistory...)
 		state.ConnectedPeers = len(n.peerClients)
@@ -365,7 +349,6 @@ func (n *Node) generateBid(ctx context.Context) (*auction.Bid, error) {
 		}
 	}
 
-	// Prepare context for Python agent
 	bidCtx := agent.BidContext{
 		NodeID:        n.config.NodeID,
 		Resources:     agentResources,
@@ -374,7 +357,6 @@ func (n *Node) generateBid(ctx context.Context) (*auction.Bid, error) {
 		RoundNumber:   n.currentRound,
 	}
 
-	// Call Python agent via gRPC
 	decision, err := n.agentManager.GenerateBid(ctx, bidCtx)
 	if err != nil {
 		return nil, fmt.Errorf("agent failed to generate bid: %w", err)
@@ -460,9 +442,6 @@ func (n *Node) runAuctionAsLeader(ctx context.Context) {
 
 	// Broadcast results to all followers
 	n.broadcastResult(ctx, result)
-
-	// Update own agent with result
-	n.updateAgentWithResult(ctx, result)
 
 	// Update own resources based on result
 	n.updateResourcesAfterAuction(result)
@@ -603,9 +582,6 @@ func (n *Node) HandleResult(req *pb.AuctionResultRequest) error {
 		})
 	}
 
-	// Update agent
-	n.updateAgentWithResult(context.Background(), result)
-
 	// Update resources
 	n.updateResourcesAfterAuction(result)
 
@@ -627,39 +603,6 @@ func (n *Node) IsLeader() bool {
 
 func (n *Node) GetLeaderAddress() string {
 	return n.raftNode.GetLeader()
-}
-
-// Agent Update
-func (n *Node) updateAgentWithResult(ctx context.Context, result *auction.AuctionResult) {
-	// Check if we participated
-	var wonAuction bool
-	var surplus float64
-	var matchedWith string
-
-	for _, match := range result.Matches {
-		if match.BuyerID == n.config.NodeID {
-			wonAuction = true
-			surplus = match.BuyerSurplus
-			matchedWith = match.SellerID
-			break
-		} else if match.SellerID == n.config.NodeID {
-			wonAuction = true
-			surplus = match.SellerSurplus
-			matchedWith = match.BuyerID
-			break
-		}
-	}
-
-	outcome := agent.AuctionOutcome{
-		ClearingPrice: result.ClearingPrice,
-		WonAuction:    wonAuction,
-		Surplus:       surplus,
-		MatchedWith:   matchedWith,
-	}
-
-	if err := n.agentManager.UpdateWithResult(ctx, outcome); err != nil {
-		n.logger.Error("Failed to update agent", zap.Error(err))
-	}
 }
 
 // Resource Management

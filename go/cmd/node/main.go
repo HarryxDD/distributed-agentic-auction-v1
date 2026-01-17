@@ -21,10 +21,10 @@ import (
 
 type Config struct {
 	Node struct {
-		ID   string `yaml:"id"`
-		Host string `yaml:"host"`
-		Port int    `yaml:"port"`
-		WebPort int `yaml:"web_port"`
+		ID      string `yaml:"id"`
+		Host    string `yaml:"host"`
+		Port    int    `yaml:"port"`
+		WebPort int    `yaml:"web_port"`
 	} `yaml:"node"`
 
 	Raft struct {
@@ -98,9 +98,6 @@ func main() {
 		RaftDataDir:     config.Raft.DataDir,
 		RaftBindAddr:    config.Raft.BindAddr,
 		RaftPeers:       config.Raft.Peers,
-		AgentType:       config.Agent.Type,
-		PythonPath:      config.Agent.PythonPath,
-		AgentPort:       config.Agent.GRPCPort,
 		AgentBackend:    config.Agent.Backend,
 		AuctionMode:     config.Auction.Mode,
 		AuctionInterval: time.Duration(config.Auction.IntervalSeconds) * time.Second,
@@ -108,7 +105,7 @@ func main() {
 
 	// Initialize resources
 	nodeConfig.InitialResources = node.ResourceState{
-		CPUAvailable: float64(config.Resources.CPUCores * 100) / float64(config.Resources.CPUCores), // 100% available
+		CPUAvailable: float64(config.Resources.CPUCores*100) / float64(config.Resources.CPUCores), // 100% available
 		GPUAvailable: config.Resources.GPUSeconds,
 		BatteryLevel: 100.0, // Start at 100%
 		EnergyCost:   config.Resources.EnergyCost,

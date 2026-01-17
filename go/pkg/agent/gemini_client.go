@@ -77,7 +77,7 @@ func (c *GeminiClient) GenerateBidDecision(ctx context.Context, bidCtx BidContex
 	prompt := buildGeminiPrompt(bidCtx)
 
 	// Log the prompt for debugging
-	// fmt.Printf("\nGEMINI PROMPT (Node: %s, Round: %d)\n%s\nEND PROMPT\n\n", 
+	// fmt.Printf("\nGEMINI PROMPT (Node: %s, Round: %d)\n%s\nEND PROMPT\n\n",
 	//	bidCtx.NodeID, bidCtx.RoundNumber, prompt)
 
 	parts := []*genai.Part{
@@ -93,8 +93,8 @@ func (c *GeminiClient) GenerateBidDecision(ctx context.Context, bidCtx BidContex
 	}
 
 	text := resp.Text()
-	fmt.Printf("\nAGENT RESPONSE (Node: %s)\n%s\nEND RESPONSE\n\n",
-		bidCtx.NodeID, text)
+	// fmt.Printf("\nAGENT RESPONSE (Node: %s)\n%s\nEND RESPONSE\n\n",
+	// bidCtx.NodeID, text)
 
 	// The model may wrap JSON in prose; try to extract the first JSON object.
 	start := strings.Index(text, "{")

@@ -13,16 +13,15 @@ import (
 
 // NodeState represents the current state of a node for the dashboard
 type NodeState struct {
-	NodeID          string                 `json:"node_id"`
-	AgentType       string                 `json:"agent_type"`
-	IsLeader        bool                   `json:"is_leader"`
-	CurrentRound    int                    `json:"current_round"`
-	Resources       map[string]interface{} `json:"resources"`
-	MarketHistory   []float64              `json:"market_history"`
-	LastBid         *auction.Bid           `json:"last_bid,omitempty"`
-	LastAuction     *AuctionSummary        `json:"last_auction,omitempty"`
-	ConnectedPeers  int                    `json:"connected_peers"`
-	LastUpdateTime  time.Time              `json:"last_update_time"`
+	NodeID         string                 `json:"node_id"`
+	IsLeader       bool                   `json:"is_leader"`
+	CurrentRound   int                    `json:"current_round"`
+	Resources      map[string]interface{} `json:"resources"`
+	MarketHistory  []float64              `json:"market_history"`
+	LastBid        *auction.Bid           `json:"last_bid,omitempty"`
+	LastAuction    *AuctionSummary        `json:"last_auction,omitempty"`
+	ConnectedPeers int                    `json:"connected_peers"`
+	LastUpdateTime time.Time              `json:"last_update_time"`
 }
 
 // AuctionSummary provides a simplified view of auction results
@@ -49,13 +48,12 @@ type Dashboard struct {
 }
 
 // NewDashboard creates a new web dashboard
-func NewDashboard(logger *zap.Logger, port int, nodeID string, agentType string) *Dashboard {
+func NewDashboard(logger *zap.Logger, port int, nodeID string) *Dashboard {
 	return &Dashboard{
 		logger: logger,
 		port:   port,
 		state: &NodeState{
 			NodeID:        nodeID,
-			AgentType:     agentType,
 			Resources:     make(map[string]interface{}),
 			MarketHistory: []float64{},
 		},
