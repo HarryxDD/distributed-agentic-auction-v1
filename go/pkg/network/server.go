@@ -17,6 +17,8 @@ type BidHandler interface {
 	HandleResult(result *pb.AuctionResultRequest) error
 	IsLeader() bool
 	GetLeaderAddress() string
+	GetNodeState() *pb.NodeStateResponse
+	TriggerRoundFromDashboard() error
 }
 
 // Server handles incoming gRPC calls from other nodes
@@ -156,5 +158,32 @@ func (s *Server) GetLeader(ctx context.Context, req *pb.LeaderRequest) (*pb.Lead
 		LeaderId:      leaderAddr,
 		LeaderAddress: leaderAddr,
 		HasLeader:     leaderAddr != "",
+	}, nil
+}
+
+// GetNodeState returns the current state of this node
+func (s *Server) GetNodeState(ctx context.Context, req *pb.NodeStateRequest) (*pb.NodeStateResponse, error) {
+	return s.handler.GetNodeState(), nil
+}
+
+// TriggerRound triggers an auction round (only works on leader)
+func (s *Server) TriggerRound(ctx context.Context, req *pb.TriggerRoundRequest) (*pb.TriggerRoundResponse, error) {
+	if !s.handler.IsLeader() {
+		return &pb.TriggerRoundResponse{
+			Success: false,
+			Message: "Only the leader can trigger rounds",
+		}, nil
+	}
+
+	if err := s.handler.TriggerRoundFromDashboard(); err != nil {
+		return &pb.TriggerRoundResponse{
+			Success: false,
+			Message: err.Error(),
+		}, nil
+	}
+
+	return &pb.TriggerRoundResponse{
+		Success: true,
+		Message: "Round triggered successfully",
 	}, nil
 }

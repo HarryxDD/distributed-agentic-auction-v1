@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Auction Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Agentic Auction Dashboard</h1>
+            <div class="header-info">
+                <span id="cluster-status">Loading...</span>
+                <span id="current-round">Round: -</span>
+            </div>
+        </header>
+
+        <div id="leader-controls" class="controls" style="display: none;">
+            <button id="trigger-btn" class="btn-primary">Start Auction Round</button>
+            <span id="trigger-status"></span>
+        </div>
+
+        <main>
+            <div class="nodes-grid" id="nodes-grid">
+                <!-- Node cards will be inserted here -->
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

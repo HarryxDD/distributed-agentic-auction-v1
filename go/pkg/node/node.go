@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"os"
 	"strconv"
 	"sync"
 	"time"
@@ -13,7 +14,6 @@ import (
 	"github.com/HarryxDD/agentic-auction/pkg/network"
 	pb "github.com/HarryxDD/agentic-auction/pkg/proto/node"
 	"github.com/HarryxDD/agentic-auction/pkg/raft"
-	"github.com/HarryxDD/agentic-auction/pkg/web"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -24,7 +24,6 @@ type NodeConfig struct {
 	NodeID           string
 	Host             string
 	Port             int
-	WebPort          int
 	RaftDataDir      string
 	RaftBindAddr     string
 	RaftPeers        []string
@@ -61,7 +60,6 @@ type Node struct {
 	auctionEngine *auction.Engine
 	agentManager  *agent.Manager
 	networkServer *network.Server
-	dashboard     *web.Dashboard
 
 	// State
 	resources ResourceState
@@ -130,15 +128,6 @@ func NewNode(config *NodeConfig, logger *zap.Logger) (*Node, error) {
 	// Initialize auction engine
 	n.auctionEngine = auction.NewEngine(logger)
 
-	// Initialize web dashboard
-	n.dashboard = web.NewDashboard(logger, config.WebPort, config.NodeID)
-	n.dashboard.SetStartRoundCallback(func() {
-		select {
-		case n.manualTrigger <- struct{}{}:
-		default:
-		}
-	})
-
 	return n, nil
 }
 
@@ -164,19 +153,16 @@ func (n *Node) Start(ctx context.Context) error {
 	// Initialize peer connections
 	n.initializePeerConnections()
 
-	// Start web dashboard
-	go func() {
-		if err := n.dashboard.Start(); err != nil {
-			n.logger.Error("Dashboard server failed", zap.Error(err))
-		}
-	}()
-
 	// Start auction loop
 	go n.auctionLoop(ctx)
 
-	// Start manual trigger listener if in manual mode
 	if n.config.AuctionMode == "manual" {
-		go n.manualTriggerListener()
+		if _, err := os.Stat("/.dockerenv"); os.IsNotExist(err) {
+			go n.manualTriggerListener()
+			n.logger.Info("Manual mode: Press ENTER in terminal to trigger rounds")
+		} else {
+			n.logger.Info("Manual mode: Use dashboard to trigger rounds (Docker environment detected)")
+		}
 	}
 
 	return nil
@@ -194,25 +180,6 @@ func (n *Node) Stop() error {
 	}
 
 	return nil
-}
-
-// Dashboard helper methods
-func (n *Node) updateDashboardState() {
-	n.mu.RLock()
-	defer n.mu.RUnlock()
-
-	n.dashboard.UpdateState(func(state *web.NodeState) {
-		state.IsLeader = n.IsLeader()
-		state.CurrentRound = n.currentRound
-		state.Resources = map[string]interface{}{
-			"tokens":        n.resources.TokenBalance,
-			"gpu_available": n.resources.GPUAvailable,
-			"battery":       n.resources.BatteryLevel,
-			"energy_cost":   n.resources.EnergyCost,
-		}
-		state.MarketHistory = append([]float64{}, n.marketHistory...)
-		state.ConnectedPeers = len(n.peerClients)
-	})
 }
 
 // Auction Loop
@@ -307,11 +274,6 @@ func (n *Node) runAuctionRound(ctx context.Context) {
 		n.bidsMu.Lock()
 		n.currentBids = append(n.currentBids, bid)
 		n.bidsMu.Unlock()
-
-		// Update dashboard with bid
-		n.dashboard.UpdateState(func(state *web.NodeState) {
-			state.LastBid = bid
-		})
 	}
 
 	// Phase 2: Leader or Follower behavior
@@ -409,36 +371,6 @@ func (n *Node) runAuctionAsLeader(ctx context.Context) {
 		n.marketHistory = n.marketHistory[1:]
 	}
 	n.mu.Unlock()
-
-	// Update dashboard with auction results
-	buyerBids, sellerBids := 0, 0
-	totalVolume := 0.0
-	for _, bid := range allBids {
-		if bid.BidType == "buy" {
-			buyerBids++
-		} else {
-			sellerBids++
-		}
-	}
-	for _, match := range result.Matches {
-		totalVolume += match.Quantity
-	}
-
-	n.dashboard.UpdateState(func(state *web.NodeState) {
-		state.LastAuction = &web.AuctionSummary{
-			RoundNumber:   result.RoundNumber,
-			TotalBids:     len(allBids),
-			BuyerBids:     buyerBids,
-			SellerBids:    sellerBids,
-			ClearingPrice: result.ClearingPrice,
-			TradesCount:   len(result.Matches),
-			TotalVolume:   totalVolume,
-			Timestamp:     time.Now().Unix(),
-		}
-	})
-
-	// Update general state
-	n.updateDashboardState()
 
 	// Broadcast results to all followers
 	n.broadcastResult(ctx, result)
@@ -694,4 +626,43 @@ func (n *Node) getPeerClient(addr string) pb.NodeServiceClient {
 	n.peersMu.Lock()
 	defer n.peersMu.Unlock()
 	return n.peerClients[addr]
+}
+
+// Interface methods for external dashboard
+
+// GetNodeState returns the current state for external monitoring
+func (n *Node) GetNodeState() *pb.NodeStateResponse {
+	n.mu.RLock()
+	defer n.mu.RUnlock()
+
+	return &pb.NodeStateResponse{
+		NodeId:        n.config.NodeID,
+		IsLeader:      n.IsLeader(),
+		LeaderId:      n.raftNode.GetLeader(),
+		CurrentRound:  int32(n.currentRound),
+		CpuAvailable:  n.resources.CPUAvailable,
+		GpuAvailable:  n.resources.GPUAvailable,
+		BatteryLevel:  n.resources.BatteryLevel,
+		EnergyCost:    n.resources.EnergyCost,
+		TokenBalance:  n.resources.TokenBalance,
+		TaskCount:     int32(len(n.tasks)),
+		MarketHistory: n.marketHistory,
+		RaftState:     n.raftNode.GetState(),
+	}
+}
+
+// TriggerRoundFromDashboard allows external dashboard to trigger a round
+func (n *Node) TriggerRoundFromDashboard() error {
+	if !n.IsLeader() {
+		return fmt.Errorf("only leader can trigger rounds")
+	}
+
+	// Send to manual trigger channel
+	select {
+	case n.manualTrigger <- struct{}{}:
+		n.logger.Info("Round triggered from dashboard")
+		return nil
+	default:
+		return fmt.Errorf("trigger channel is blocked, round may already be in progress")
+	}
 }

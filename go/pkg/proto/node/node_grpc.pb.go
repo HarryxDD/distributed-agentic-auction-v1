@@ -23,6 +23,8 @@ const (
 	NodeService_BroadcastResult_FullMethodName = "/node.NodeService/BroadcastResult"
 	NodeService_Heartbeat_FullMethodName       = "/node.NodeService/Heartbeat"
 	NodeService_GetLeader_FullMethodName       = "/node.NodeService/GetLeader"
+	NodeService_GetNodeState_FullMethodName    = "/node.NodeService/GetNodeState"
+	NodeService_TriggerRound_FullMethodName    = "/node.NodeService/TriggerRound"
 )
 
 // NodeServiceClient is the client API for NodeService service.
@@ -39,6 +41,10 @@ type NodeServiceClient interface {
 	Heartbeat(ctx context.Context, in *HeartbeatRequest, opts ...grpc.CallOption) (*HeartbeatResponse, error)
 	// Ask who the current leader is
 	GetLeader(ctx context.Context, in *LeaderRequest, opts ...grpc.CallOption) (*LeaderResponse, error)
+	// Get node state (for dashboard monitoring)
+	GetNodeState(ctx context.Context, in *NodeStateRequest, opts ...grpc.CallOption) (*NodeStateResponse, error)
+	// Trigger auction round (only works on leader)
+	TriggerRound(ctx context.Context, in *TriggerRoundRequest, opts ...grpc.CallOption) (*TriggerRoundResponse, error)
 }
 
 type nodeServiceClient struct {
@@ -89,6 +95,26 @@ func (c *nodeServiceClient) GetLeader(ctx context.Context, in *LeaderRequest, op
 	return out, nil
 }
 
+func (c *nodeServiceClient) GetNodeState(ctx context.Context, in *NodeStateRequest, opts ...grpc.CallOption) (*NodeStateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(NodeStateResponse)
+	err := c.cc.Invoke(ctx, NodeService_GetNodeState_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *nodeServiceClient) TriggerRound(ctx context.Context, in *TriggerRoundRequest, opts ...grpc.CallOption) (*TriggerRoundResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TriggerRoundResponse)
+	err := c.cc.Invoke(ctx, NodeService_TriggerRound_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // NodeServiceServer is the server API for NodeService service.
 // All implementations must embed UnimplementedNodeServiceServer
 // for forward compatibility.
@@ -103,6 +129,10 @@ type NodeServiceServer interface {
 	Heartbeat(context.Context, *HeartbeatRequest) (*HeartbeatResponse, error)
 	// Ask who the current leader is
 	GetLeader(context.Context, *LeaderRequest) (*LeaderResponse, error)
+	// Get node state (for dashboard monitoring)
+	GetNodeState(context.Context, *NodeStateRequest) (*NodeStateResponse, error)
+	// Trigger auction round (only works on leader)
+	TriggerRound(context.Context, *TriggerRoundRequest) (*TriggerRoundResponse, error)
 	mustEmbedUnimplementedNodeServiceServer()
 }
 
@@ -124,6 +154,12 @@ func (UnimplementedNodeServiceServer) Heartbeat(context.Context, *HeartbeatReque
 }
 func (UnimplementedNodeServiceServer) GetLeader(context.Context, *LeaderRequest) (*LeaderResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetLeader not implemented")
+}
+func (UnimplementedNodeServiceServer) GetNodeState(context.Context, *NodeStateRequest) (*NodeStateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetNodeState not implemented")
+}
+func (UnimplementedNodeServiceServer) TriggerRound(context.Context, *TriggerRoundRequest) (*TriggerRoundResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method TriggerRound not implemented")
 }
 func (UnimplementedNodeServiceServer) mustEmbedUnimplementedNodeServiceServer() {}
 func (UnimplementedNodeServiceServer) testEmbeddedByValue()                     {}
@@ -218,6 +254,42 @@ func _NodeService_GetLeader_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _NodeService_GetNodeState_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(NodeStateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NodeServiceServer).GetNodeState(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NodeService_GetNodeState_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NodeServiceServer).GetNodeState(ctx, req.(*NodeStateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _NodeService_TriggerRound_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TriggerRoundRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NodeServiceServer).TriggerRound(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NodeService_TriggerRound_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NodeServiceServer).TriggerRound(ctx, req.(*TriggerRoundRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // NodeService_ServiceDesc is the grpc.ServiceDesc for NodeService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -240,6 +312,14 @@ var NodeService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetLeader",
 			Handler:    _NodeService_GetLeader_Handler,
+		},
+		{
+			MethodName: "GetNodeState",
+			Handler:    _NodeService_GetNodeState_Handler,
+		},
+		{
+			MethodName: "TriggerRound",
+			Handler:    _NodeService_TriggerRound_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

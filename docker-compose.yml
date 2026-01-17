@@ -12,7 +12,6 @@ services:
     ports:
       - "50051:50051"
       - "7001:7001"
-      - "8081:8081"  # Web dashboard
     networks:
       auction-network:
         ipv4_address: 172.20.0.11
@@ -33,7 +32,6 @@ services:
     ports:
       - "50052:50052"
       - "7002:7002"
-      - "8082:8082"  # Web dashboard
     networks:
       auction-network:
         ipv4_address: 172.20.0.12
@@ -53,7 +51,6 @@ services:
       - ./data/node3:/app/data
     ports:
       - "50053:50053"
-      - "8083:8083"  # Web dashboard
       - "7003:7003"
     networks:
       auction-network:
@@ -61,6 +58,25 @@ services:
     command: ["/app/node", "-config", "/app/config/node.yaml"]
     depends_on:
       - node-1
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    container_name: auction-dashboard
+    hostname: dashboard
+    volumes:
+      - ./config/dashboard.yaml:/app/config/dashboard.yaml
+    ports:
+      - "8080:8080"
+    networks:
+      auction-network:
+        ipv4_address: 172.20.0.20
+    command: ["/app/dashboard", "-config", "/app/config/dashboard.yaml"]
+    depends_on:
+      - node-1
+      - node-2
+      - node-3
 
 networks:
   auction-network:

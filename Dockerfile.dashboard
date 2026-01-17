@@ -1,0 +1,30 @@
+# Dashboard Dockerfile
+FROM golang:1.25-alpine AS builder
+
+WORKDIR /build
+
+# Copy entire project structure to satisfy replace directive
+COPY go/ ./go/
+COPY dashboard/ ./dashboard/
+
+# Build from dashboard directory
+WORKDIR /build/dashboard
+RUN go mod download
+RUN CGO_ENABLED=0 GOOS=linux go build -o /dashboard .
+
+# Final stage
+FROM alpine:latest
+
+WORKDIR /app
+
+# Copy the binary
+COPY --from=builder /dashboard /app/dashboard
+
+# Copy static files
+COPY dashboard/static/ /app/static/
+
+# Expose dashboard port
+EXPOSE 8080
+
+# Run dashboard
+CMD ["/app/dashboard"]

@@ -21,10 +21,9 @@ import (
 
 type Config struct {
 	Node struct {
-		ID      string `yaml:"id"`
-		Host    string `yaml:"host"`
-		Port    int    `yaml:"port"`
-		WebPort int    `yaml:"web_port"`
+		ID   string `yaml:"id"`
+		Host string `yaml:"host"`
+		Port int    `yaml:"port"`
 	} `yaml:"node"`
 
 	Raft struct {
@@ -91,13 +90,12 @@ func main() {
 
 	// Create node configuration
 	nodeConfig := &node.NodeConfig{
-		NodeID:          config.Node.ID,
-		Host:            config.Node.Host,
-		Port:            config.Node.Port,
-		WebPort:         config.Node.WebPort,
-		RaftDataDir:     config.Raft.DataDir,
-		RaftBindAddr:    config.Raft.BindAddr,
-		RaftPeers:       config.Raft.Peers,
+		NodeID:       config.Node.ID,
+		Host:         config.Node.Host,
+		Port:         config.Node.Port,
+		RaftDataDir:  config.Raft.DataDir,
+		RaftBindAddr: config.Raft.BindAddr,
+		RaftPeers:    config.Raft.Peers,
 		AgentBackend:    config.Agent.Backend,
 		AuctionMode:     config.Auction.Mode,
 		AuctionInterval: time.Duration(config.Auction.IntervalSeconds) * time.Second,

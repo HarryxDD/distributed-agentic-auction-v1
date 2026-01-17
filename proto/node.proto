@@ -1,7 +1,7 @@
 syntax = "proto3";
 package node;
 
-option go_package = "github.com/student/agentic-auction/pkg/proto/node";
+option go_package = "github.com/HarryxDD/agentic-auction/pkg/proto/node";
 
 // SERVICE DEFINITION
 service NodeService {
@@ -16,6 +16,12 @@ service NodeService {
   
   // Ask who the current leader is
   rpc GetLeader(LeaderRequest) returns (LeaderResponse);
+  
+  // Get node state (for dashboard monitoring)
+  rpc GetNodeState(NodeStateRequest) returns (NodeStateResponse);
+  
+  // Trigger auction round (only works on leader)
+  rpc TriggerRound(TriggerRoundRequest) returns (TriggerRoundResponse);
 }
 
 // MESSAGE DEFINITIONS
@@ -76,4 +82,32 @@ message LeaderResponse {
   string leader_id = 1;
   string leader_address = 2;
   bool has_leader = 3;
+}
+
+message NodeStateRequest {
+  string requesting_node = 1;
+}
+
+message NodeStateResponse {
+  string node_id = 1;
+  bool is_leader = 2;
+  string leader_id = 3;
+  int32 current_round = 4;
+  double cpu_available = 5;
+  double gpu_available = 6;
+  double battery_level = 7;
+  double energy_cost = 8;
+  double token_balance = 9;
+  int32 task_count = 10;
+  repeated double market_history = 11;
+  string raft_state = 12;
+}
+
+message TriggerRoundRequest {
+  string requesting_node = 1;
+}
+
+message TriggerRoundResponse {
+  bool success = 1;
+  string message = 2;
 }

@@ -1,0 +1,11 @@
+# Dashboard configuration for Docker environment
+nodes:
+  - id: "node-1"
+    address: "172.20.0.11:50051"
+  - id: "node-2"
+    address: "172.20.0.12:50052"
+  - id: "node-3"
+    address: "172.20.0.13:50053"
+
+server:
+  port: 8080

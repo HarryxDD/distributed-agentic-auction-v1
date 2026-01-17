@@ -602,6 +602,278 @@ func (x *LeaderResponse) GetHasLeader() bool {
 	return false
 }
 
+type NodeStateRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	RequestingNode string                 `protobuf:"bytes,1,opt,name=requesting_node,json=requestingNode,proto3" json:"requesting_node,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *NodeStateRequest) Reset() {
+	*x = NodeStateRequest{}
+	mi := &file_node_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NodeStateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NodeStateRequest) ProtoMessage() {}
+
+func (x *NodeStateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_node_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NodeStateRequest.ProtoReflect.Descriptor instead.
+func (*NodeStateRequest) Descriptor() ([]byte, []int) {
+	return file_node_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *NodeStateRequest) GetRequestingNode() string {
+	if x != nil {
+		return x.RequestingNode
+	}
+	return ""
+}
+
+type NodeStateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	NodeId        string                 `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	IsLeader      bool                   `protobuf:"varint,2,opt,name=is_leader,json=isLeader,proto3" json:"is_leader,omitempty"`
+	LeaderId      string                 `protobuf:"bytes,3,opt,name=leader_id,json=leaderId,proto3" json:"leader_id,omitempty"`
+	CurrentRound  int32                  `protobuf:"varint,4,opt,name=current_round,json=currentRound,proto3" json:"current_round,omitempty"`
+	CpuAvailable  float64                `protobuf:"fixed64,5,opt,name=cpu_available,json=cpuAvailable,proto3" json:"cpu_available,omitempty"`
+	GpuAvailable  float64                `protobuf:"fixed64,6,opt,name=gpu_available,json=gpuAvailable,proto3" json:"gpu_available,omitempty"`
+	BatteryLevel  float64                `protobuf:"fixed64,7,opt,name=battery_level,json=batteryLevel,proto3" json:"battery_level,omitempty"`
+	EnergyCost    float64                `protobuf:"fixed64,8,opt,name=energy_cost,json=energyCost,proto3" json:"energy_cost,omitempty"`
+	TokenBalance  float64                `protobuf:"fixed64,9,opt,name=token_balance,json=tokenBalance,proto3" json:"token_balance,omitempty"`
+	TaskCount     int32                  `protobuf:"varint,10,opt,name=task_count,json=taskCount,proto3" json:"task_count,omitempty"`
+	MarketHistory []float64              `protobuf:"fixed64,11,rep,packed,name=market_history,json=marketHistory,proto3" json:"market_history,omitempty"`
+	RaftState     string                 `protobuf:"bytes,12,opt,name=raft_state,json=raftState,proto3" json:"raft_state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NodeStateResponse) Reset() {
+	*x = NodeStateResponse{}
+	mi := &file_node_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NodeStateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NodeStateResponse) ProtoMessage() {}
+
+func (x *NodeStateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_node_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NodeStateResponse.ProtoReflect.Descriptor instead.
+func (*NodeStateResponse) Descriptor() ([]byte, []int) {
+	return file_node_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *NodeStateResponse) GetNodeId() string {
+	if x != nil {
+		return x.NodeId
+	}
+	return ""
+}
+
+func (x *NodeStateResponse) GetIsLeader() bool {
+	if x != nil {
+		return x.IsLeader
+	}
+	return false
+}
+
+func (x *NodeStateResponse) GetLeaderId() string {
+	if x != nil {
+		return x.LeaderId
+	}
+	return ""
+}
+
+func (x *NodeStateResponse) GetCurrentRound() int32 {
+	if x != nil {
+		return x.CurrentRound
+	}
+	return 0
+}
+
+func (x *NodeStateResponse) GetCpuAvailable() float64 {
+	if x != nil {
+		return x.CpuAvailable
+	}
+	return 0
+}
+
+func (x *NodeStateResponse) GetGpuAvailable() float64 {
+	if x != nil {
+		return x.GpuAvailable
+	}
+	return 0
+}
+
+func (x *NodeStateResponse) GetBatteryLevel() float64 {
+	if x != nil {
+		return x.BatteryLevel
+	}
+	return 0
+}
+
+func (x *NodeStateResponse) GetEnergyCost() float64 {
+	if x != nil {
+		return x.EnergyCost
+	}
+	return 0
+}
+
+func (x *NodeStateResponse) GetTokenBalance() float64 {
+	if x != nil {
+		return x.TokenBalance
+	}
+	return 0
+}
+
+func (x *NodeStateResponse) GetTaskCount() int32 {
+	if x != nil {
+		return x.TaskCount
+	}
+	return 0
+}
+
+func (x *NodeStateResponse) GetMarketHistory() []float64 {
+	if x != nil {
+		return x.MarketHistory
+	}
+	return nil
+}
+
+func (x *NodeStateResponse) GetRaftState() string {
+	if x != nil {
+		return x.RaftState
+	}
+	return ""
+}
+
+type TriggerRoundRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	RequestingNode string                 `protobuf:"bytes,1,opt,name=requesting_node,json=requestingNode,proto3" json:"requesting_node,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *TriggerRoundRequest) Reset() {
+	*x = TriggerRoundRequest{}
+	mi := &file_node_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TriggerRoundRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TriggerRoundRequest) ProtoMessage() {}
+
+func (x *TriggerRoundRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_node_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TriggerRoundRequest.ProtoReflect.Descriptor instead.
+func (*TriggerRoundRequest) Descriptor() ([]byte, []int) {
+	return file_node_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *TriggerRoundRequest) GetRequestingNode() string {
+	if x != nil {
+		return x.RequestingNode
+	}
+	return ""
+}
+
+type TriggerRoundResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TriggerRoundResponse) Reset() {
+	*x = TriggerRoundResponse{}
+	mi := &file_node_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TriggerRoundResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TriggerRoundResponse) ProtoMessage() {}
+
+func (x *TriggerRoundResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_node_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TriggerRoundResponse.ProtoReflect.Descriptor instead.
+func (*TriggerRoundResponse) Descriptor() ([]byte, []int) {
+	return file_node_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *TriggerRoundResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+func (x *TriggerRoundResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
 var File_node_proto protoreflect.FileDescriptor
 
 const file_node_proto_rawDesc = "" +
@@ -650,12 +922,38 @@ const file_node_proto_rawDesc = "" +
 	"\tleader_id\x18\x01 \x01(\tR\bleaderId\x12%\n" +
 	"\x0eleader_address\x18\x02 \x01(\tR\rleaderAddress\x12\x1d\n" +
 	"\n" +
-	"has_leader\x18\x03 \x01(\bR\thasLeader2\x81\x02\n" +
+	"has_leader\x18\x03 \x01(\bR\thasLeader\";\n" +
+	"\x10NodeStateRequest\x12'\n" +
+	"\x0frequesting_node\x18\x01 \x01(\tR\x0erequestingNode\"\xa5\x03\n" +
+	"\x11NodeStateResponse\x12\x17\n" +
+	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x1b\n" +
+	"\tis_leader\x18\x02 \x01(\bR\bisLeader\x12\x1b\n" +
+	"\tleader_id\x18\x03 \x01(\tR\bleaderId\x12#\n" +
+	"\rcurrent_round\x18\x04 \x01(\x05R\fcurrentRound\x12#\n" +
+	"\rcpu_available\x18\x05 \x01(\x01R\fcpuAvailable\x12#\n" +
+	"\rgpu_available\x18\x06 \x01(\x01R\fgpuAvailable\x12#\n" +
+	"\rbattery_level\x18\a \x01(\x01R\fbatteryLevel\x12\x1f\n" +
+	"\venergy_cost\x18\b \x01(\x01R\n" +
+	"energyCost\x12#\n" +
+	"\rtoken_balance\x18\t \x01(\x01R\ftokenBalance\x12\x1d\n" +
+	"\n" +
+	"task_count\x18\n" +
+	" \x01(\x05R\ttaskCount\x12%\n" +
+	"\x0emarket_history\x18\v \x03(\x01R\rmarketHistory\x12\x1d\n" +
+	"\n" +
+	"raft_state\x18\f \x01(\tR\traftState\">\n" +
+	"\x13TriggerRoundRequest\x12'\n" +
+	"\x0frequesting_node\x18\x01 \x01(\tR\x0erequestingNode\"J\n" +
+	"\x14TriggerRoundResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage2\x89\x03\n" +
 	"\vNodeService\x120\n" +
 	"\tSubmitBid\x12\x10.node.BidRequest\x1a\x11.node.BidResponse\x12J\n" +
 	"\x0fBroadcastResult\x12\x1a.node.AuctionResultRequest\x1a\x1b.node.AuctionResultResponse\x12<\n" +
 	"\tHeartbeat\x12\x16.node.HeartbeatRequest\x1a\x17.node.HeartbeatResponse\x126\n" +
-	"\tGetLeader\x12\x13.node.LeaderRequest\x1a\x14.node.LeaderResponseB3Z1github.com/student/agentic-auction/pkg/proto/nodeb\x06proto3"
+	"\tGetLeader\x12\x13.node.LeaderRequest\x1a\x14.node.LeaderResponse\x12?\n" +
+	"\fGetNodeState\x12\x16.node.NodeStateRequest\x1a\x17.node.NodeStateResponse\x12E\n" +
+	"\fTriggerRound\x12\x19.node.TriggerRoundRequest\x1a\x1a.node.TriggerRoundResponseB4Z2github.com/HarryxDD/agentic-auction/pkg/proto/nodeb\x06proto3"
 
 var (
 	file_node_proto_rawDescOnce sync.Once
@@ -669,7 +967,7 @@ func file_node_proto_rawDescGZIP() []byte {
 	return file_node_proto_rawDescData
 }
 
-var file_node_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_node_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_node_proto_goTypes = []any{
 	(*BidRequest)(nil),            // 0: node.BidRequest
 	(*BidResponse)(nil),           // 1: node.BidResponse
@@ -680,22 +978,30 @@ var file_node_proto_goTypes = []any{
 	(*HeartbeatResponse)(nil),     // 6: node.HeartbeatResponse
 	(*LeaderRequest)(nil),         // 7: node.LeaderRequest
 	(*LeaderResponse)(nil),        // 8: node.LeaderResponse
+	(*NodeStateRequest)(nil),      // 9: node.NodeStateRequest
+	(*NodeStateResponse)(nil),     // 10: node.NodeStateResponse
+	(*TriggerRoundRequest)(nil),   // 11: node.TriggerRoundRequest
+	(*TriggerRoundResponse)(nil),  // 12: node.TriggerRoundResponse
 }
 var file_node_proto_depIdxs = []int32{
-	3, // 0: node.AuctionResultRequest.matches:type_name -> node.Match
-	0, // 1: node.NodeService.SubmitBid:input_type -> node.BidRequest
-	2, // 2: node.NodeService.BroadcastResult:input_type -> node.AuctionResultRequest
-	5, // 3: node.NodeService.Heartbeat:input_type -> node.HeartbeatRequest
-	7, // 4: node.NodeService.GetLeader:input_type -> node.LeaderRequest
-	1, // 5: node.NodeService.SubmitBid:output_type -> node.BidResponse
-	4, // 6: node.NodeService.BroadcastResult:output_type -> node.AuctionResultResponse
-	6, // 7: node.NodeService.Heartbeat:output_type -> node.HeartbeatResponse
-	8, // 8: node.NodeService.GetLeader:output_type -> node.LeaderResponse
-	5, // [5:9] is the sub-list for method output_type
-	1, // [1:5] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	3,  // 0: node.AuctionResultRequest.matches:type_name -> node.Match
+	0,  // 1: node.NodeService.SubmitBid:input_type -> node.BidRequest
+	2,  // 2: node.NodeService.BroadcastResult:input_type -> node.AuctionResultRequest
+	5,  // 3: node.NodeService.Heartbeat:input_type -> node.HeartbeatRequest
+	7,  // 4: node.NodeService.GetLeader:input_type -> node.LeaderRequest
+	9,  // 5: node.NodeService.GetNodeState:input_type -> node.NodeStateRequest
+	11, // 6: node.NodeService.TriggerRound:input_type -> node.TriggerRoundRequest
+	1,  // 7: node.NodeService.SubmitBid:output_type -> node.BidResponse
+	4,  // 8: node.NodeService.BroadcastResult:output_type -> node.AuctionResultResponse
+	6,  // 9: node.NodeService.Heartbeat:output_type -> node.HeartbeatResponse
+	8,  // 10: node.NodeService.GetLeader:output_type -> node.LeaderResponse
+	10, // 11: node.NodeService.GetNodeState:output_type -> node.NodeStateResponse
+	12, // 12: node.NodeService.TriggerRound:output_type -> node.TriggerRoundResponse
+	7,  // [7:13] is the sub-list for method output_type
+	1,  // [1:7] is the sub-list for method input_type
+	1,  // [1:1] is the sub-list for extension type_name
+	1,  // [1:1] is the sub-list for extension extendee
+	0,  // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_node_proto_init() }
@@ -709,7 +1015,7 @@ func file_node_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_node_proto_rawDesc), len(file_node_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

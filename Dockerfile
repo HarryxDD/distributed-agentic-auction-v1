@@ -13,18 +13,12 @@ COPY go/ ./
 RUN CGO_ENABLED=0 GOOS=linux go build -o /node ./cmd/node/main.go
 
 # Final stage
-FROM python:3.11-slim
+FROM alpine:latest
 
 WORKDIR /app
 
-# Install Python dependencies
-RUN pip install --no-cache-dir grpcio grpcio-tools protobuf
-
 # Copy the Go binary
 COPY --from=go-builder /node /app/node
-
-# Copy Python agent code
-COPY python/ /app/python/
 
 # Copy proto files (for reference)
 COPY proto/ /app/proto/
@@ -37,9 +31,6 @@ RUN mkdir -p /app/data/raft/snapshots
 
 # Expose ports (gRPC, Raft)
 EXPOSE 50051 7001
-
-# Set environment variables
-ENV PYTHONUNBUFFERED=1
 
 # Default command (will be overridden in docker-compose)
 CMD ["/app/node"]
