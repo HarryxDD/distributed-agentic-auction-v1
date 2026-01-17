@@ -1,0 +1,32 @@
+node:
+  id: "node-2"
+  host: "172.20.0.12"
+  port: 50052
+  web_port: 8082
+
+raft:
+  data_dir: "/app/data/raft"
+  bind_addr: "172.20.0.12:7002"
+  peers:
+    - "172.20.0.11:7001"
+    - "172.20.0.12:7002"
+    - "172.20.0.13:7003"
+
+agent:
+  type: "seller"
+  python_path: "/app/python/main.py"
+  grpc_port: 50062
+  backend: "gemini"
+
+resources:
+  cpu_cores: 8
+  gpu_seconds: 25.0        # Seller has GPU -> can sell
+  battery_mah: 10000
+  energy_cost: 2.5         # Costs $2.5 per GPU-second
+  token_balance: 50        # Starting with 50 tokens
+
+tasks: []                  # No tasks - just selling
+
+auction:
+  mode: "manual"
+  interval_seconds: 10

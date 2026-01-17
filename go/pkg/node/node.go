@@ -13,6 +13,7 @@ import (
 	"github.com/HarryxDD/agentic-auction/pkg/network"
 	pb "github.com/HarryxDD/agentic-auction/pkg/proto/node"
 	"github.com/HarryxDD/agentic-auction/pkg/raft"
+	"github.com/HarryxDD/agentic-auction/pkg/web"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -23,6 +24,7 @@ type NodeConfig struct {
 	NodeID           string
 	Host             string
 	Port             int
+	WebPort          int
 	RaftDataDir      string
 	RaftBindAddr     string
 	RaftPeers        []string
@@ -62,6 +64,7 @@ type Node struct {
 	auctionEngine *auction.Engine
 	agentManager  *agent.Manager
 	networkServer *network.Server
+	dashboard     *web.Dashboard
 
 	// State
 	resources ResourceState
@@ -134,6 +137,15 @@ func NewNode(config *NodeConfig, logger *zap.Logger) (*Node, error) {
 	// Initialize auction engine
 	n.auctionEngine = auction.NewEngine(logger)
 
+	// Initialize web dashboard
+	n.dashboard = web.NewDashboard(logger, config.WebPort, config.NodeID, config.AgentType)
+	n.dashboard.SetStartRoundCallback(func() {
+		select {
+		case n.manualTrigger <- struct{}{}:
+		default:
+		}
+	})
+
 	return n, nil
 }
 
@@ -164,6 +176,13 @@ func (n *Node) Start(ctx context.Context) error {
 	// Initialize peer connections
 	n.initializePeerConnections()
 
+	// Start web dashboard
+	go func() {
+		if err := n.dashboard.Start(); err != nil {
+			n.logger.Error("Dashboard server failed", zap.Error(err))
+		}
+	}()
+
 	// Start auction loop
 	go n.auctionLoop(ctx)
 
@@ -191,6 +210,25 @@ func (n *Node) Stop() error {
 	}
 
 	return nil
+}
+
+// Dashboard helper methods
+func (n *Node) updateDashboardState() {
+	n.mu.RLock()
+	defer n.mu.RUnlock()
+
+	n.dashboard.UpdateState(func(state *web.NodeState) {
+		state.IsLeader = n.IsLeader()
+		state.CurrentRound = n.currentRound
+		state.Resources = map[string]interface{}{
+			"tokens":       n.resources.TokenBalance,
+			"gpu_available": n.resources.GPUAvailable,
+			"battery":      n.resources.BatteryLevel,
+			"energy_cost":  n.resources.EnergyCost,
+		}
+		state.MarketHistory = append([]float64{}, n.marketHistory...)
+		state.ConnectedPeers = len(n.peerClients)
+	})
 }
 
 // Auction Loop
@@ -285,6 +323,11 @@ func (n *Node) runAuctionRound(ctx context.Context) {
 		n.bidsMu.Lock()
 		n.currentBids = append(n.currentBids, bid)
 		n.bidsMu.Unlock()
+
+		// Update dashboard with bid
+		n.dashboard.UpdateState(func(state *web.NodeState) {
+			state.LastBid = bid
+		})
 	}
 
 	// Phase 2: Leader or Follower behavior
@@ -384,6 +427,36 @@ func (n *Node) runAuctionAsLeader(ctx context.Context) {
 		n.marketHistory = n.marketHistory[1:]
 	}
 	n.mu.Unlock()
+
+	// Update dashboard with auction results
+	buyerBids, sellerBids := 0, 0
+	totalVolume := 0.0
+	for _, bid := range allBids {
+		if bid.BidType == "buy" {
+			buyerBids++
+		} else {
+			sellerBids++
+		}
+	}
+	for _, match := range result.Matches {
+		totalVolume += match.Quantity
+	}
+
+	n.dashboard.UpdateState(func(state *web.NodeState) {
+		state.LastAuction = &web.AuctionSummary{
+			RoundNumber:   result.RoundNumber,
+			TotalBids:     len(allBids),
+			BuyerBids:     buyerBids,
+			SellerBids:    sellerBids,
+			ClearingPrice: result.ClearingPrice,
+			TradesCount:   len(result.Matches),
+			TotalVolume:   totalVolume,
+			Timestamp:     time.Now().Unix(),
+		}
+	})
+
+	// Update general state
+	n.updateDashboardState()
 
 	// Broadcast results to all followers
 	n.broadcastResult(ctx, result)

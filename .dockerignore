@@ -1,0 +1,36 @@
+# Git and version control
+.git
+.gitignore
+
+# Data directories (mounted as volumes)
+data/
+
+# Build artifacts
+bin/
+go/cmd/node/node
+*.exe
+
+# IDE
+.vscode/
+.idea/
+
+# Documentation
+*.md
+!DOCKER_DEMO.md
+
+# Environment files
+.env
+.env.local
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/

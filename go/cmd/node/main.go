@@ -24,6 +24,7 @@ type Config struct {
 		ID   string `yaml:"id"`
 		Host string `yaml:"host"`
 		Port int    `yaml:"port"`
+		WebPort int `yaml:"web_port"`
 	} `yaml:"node"`
 
 	Raft struct {
@@ -93,6 +94,7 @@ func main() {
 		NodeID:          config.Node.ID,
 		Host:            config.Node.Host,
 		Port:            config.Node.Port,
+		WebPort:         config.Node.WebPort,
 		RaftDataDir:     config.Raft.DataDir,
 		RaftBindAddr:    config.Raft.BindAddr,
 		RaftPeers:       config.Raft.Peers,

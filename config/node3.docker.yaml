@@ -1,0 +1,32 @@
+node:
+  id: "node-3"
+  host: "172.20.0.13"
+  port: 50053
+  web_port: 8083
+
+raft:
+  data_dir: "/app/data/raft"
+  bind_addr: "172.20.0.13:7003"
+  peers:
+    - "172.20.0.11:7001"
+    - "172.20.0.12:7002"
+    - "172.20.0.13:7003"
+
+agent:
+  type: "seller"
+  python_path: "/app/python/main.py"
+  grpc_port: 50063
+  backend: "gemini"
+
+resources:
+  cpu_cores: 8
+  gpu_seconds: 40.0
+  battery_mah: 8000
+  energy_cost: 1.8         # Cheaper energy cost
+  token_balance: 70
+
+tasks: []
+
+auction:
+  mode: "manual"
+  interval_seconds: 10
